@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b16">
+  <title>アトミックじゃんけん</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="noise"></div>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">A</span><span>ATOMIC<span class="brand-light"> / JANKEN</span></span></div>
+      <div class="connection"><i id="connectionDot"></i><span id="connectionText">接続中</span></div>
+    </header>
+
+    <section id="home" class="screen active">
+      <div class="hero">
+        <div class="eyebrow"><span></span> REAL-TIME MULTIPLAYER GAME</div>
+        <h1>アトミック<br><em>じゃんけん</em></h1>
+        <p class="hero-copy">勝利の次に訪れる、静寂をつかめ。</p>
+        <div class="hero-line"></div>
+      </div>
+      <div class="entry-grid">
+        <article class="panel create-panel">
+          <div class="panel-index">01 / CREATE ROOM</div>
+          <h2>部屋を作成</h2>
+          <label>プレイヤー名<input id="createName" maxlength="12" placeholder="名前を入力" value="プレイヤー1"></label>
+          <div class="field-row">
+            <label>先取ポイント<input id="targetScore" type="number" min="1" max="20" value="3"></label>
+            <label>制限時間（秒）<input id="timeLimit" type="number" min="5" max="90" value="15"></label>
+          </div>
+          <button id="createBtn" class="primary-btn">部屋を生成 <span>↗</span></button>
+        </article>
+        <article class="panel join-panel">
+          <div class="panel-index">02 / JOIN ROOM</div>
+          <h2>部屋に参加</h2>
+          <label>プレイヤー名<input id="joinName" maxlength="12" placeholder="名前を入力"></label>
+          <label>ルームコード<input id="roomCodeInput" maxlength="6" placeholder="例：A1B2C3" class="code-input"></label>
+          <button id="joinBtn" class="secondary-btn">参加する <span>→</span></button>
+        </article>
+      </div>
+      <p class="micro-note">最大30人 / リアルタイム同期 / ラウンド制</p>
+    </section>
+
+    <section id="lobby" class="screen">
+      <div class="section-head">
+        <div><div class="eyebrow">WAITING ROOM</div><h2>対戦ロビー</h2></div>
+        <button class="text-btn leaveBtn">退出する ×</button>
+      </div>
+      <div class="room-banner">
+        <div><span class="small-label">ROOM CODE</span><strong id="roomCodeDisplay">------</strong></div>
+        <button id="copyCodeBtn" class="copy-btn">コードをコピー</button>
+      </div>
+      <div class="lobby-grid">
+        <article class="panel">
+          <div class="panel-title"><h3>参加プレイヤー</h3><span id="playerCount">0 / 30</span></div>
+          <div id="lobbyPlayers" class="player-list"></div>
+        </article>
+        <article class="panel settings-panel">
+          <div class="panel-index">MATCH SETTINGS</div><h3>試合設定</h3>
+          <div class="setting"><span>先取ポイント</span><b id="lobbyTarget">3 POINTS</b></div>
+          <div class="setting"><span>制限時間</span><b id="lobbySeconds">15 SEC</b></div>
+          <div class="rule-mini">勝利ラウンドの次があいこになると、前ラウンドの勝者に1点。</div>
+          <button id="startBtn" class="primary-btn">試合開始 <span>↗</span></button>
+          <p id="startHint" class="hint">2人以上で開始できます</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="game" class="screen">
+      <div class="game-top">
+        <div><div class="eyebrow">LIVE MATCH</div><div class="round-label">ROUND <strong id="roundNumber">01</strong></div></div>
+        <div class="timer-wrap"><div class="timer" id="timer">15</div><span>SECONDS LEFT</span></div>
+        <button class="text-btn leaveBtn">退出 ×</button>
+      </div>
+      <div class="game-layout">
+        <article class="panel arena">
+          <div class="arena-head"><span>SELECT YOUR HAND</span><span id="selectionStatus">選択してください</span></div>
+          <div id="choiceButtons" class="choices">
+            <button class="choice" data-hand="グー"><span class="hand-icon">✊</span><b>グー</b><small>ROCK</small></button>
+            <button class="choice" data-hand="チョキ"><span class="hand-icon">✌</span><b>チョキ</b><small>SCISSORS</small></button>
+            <button class="choice" data-hand="パー"><span class="hand-icon">✋</span><b>パー</b><small>PAPER</small></button>
+          </div>
+          <div id="waitingMessage" class="waiting-message">手を選ぶと、全員の選択完了を待ちます。</div>
+          <div id="roundFlash" class="round-flash hidden"></div>
+          <div class="arena-rule"><span class="pulse"></span> 全員の選択が完了するとラウンドが確定します</div>
+        </article>
+        <aside class="panel scoreboard">
+          <div class="panel-title"><h3>スコアボード</h3><span id="scoreTarget">TO 3</span></div>
+          <div id="scorePlayers" class="score-list"></div>
+          <div class="alpha-box"><span class="small-label">α CANDIDATES</span><div id="alphaNames">なし</div></div>
+        </aside>
+      </div>
+      <article class="panel history-panel">
+        <div class="panel-title"><h3>ラウンド情報</h3><span id="roundStatus">進行中</span></div>
+        <div id="historyText">勝利の次のラウンドに注目。</div>
+      </article>
+    </section>
+
+    <section id="result" class="screen">
+      <div class="result-content">
+        <div class="eyebrow">MATCH COMPLETE</div>
+        <div class="result-symbol">✦</div>
+        <h2>GAME<br><em>OVER</em></h2>
+        <p id="championText"></p>
+        <div id="finalScores" class="final-scores"></div>
+        <button id="backHomeBtn" class="primary-btn">タイトルに戻る <span>↗</span></button>
+      </div>
+    </section>
+    <div id="toast" class="toast"></div>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/client.js"></script>
+</body>
+</html>
